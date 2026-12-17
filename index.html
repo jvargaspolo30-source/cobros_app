@@ -7,7 +7,6 @@
   <style>
     :root {
       --primary: #1d4ed8;
-      --primary-dark: #1e40af;
       --success: #15803d;
       --warning: #b45309;
       --danger: #b91c1c;
@@ -88,17 +87,17 @@
 
     #alertaVencimientos {
       display: none;
-      background: #fee2e2;
-      border: 1px solid #ef4444;
-      border-left: 5px solid #b91c1c;
-      color: #7f1d1d;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-left: 5px solid #d97706;
+      color: #78350f;
       padding: 12px 16px;
       border-radius: 10px;
       margin-bottom: 16px;
       font-size: 0.92rem;
-      line-height: 1.5;
+      line-height: 1.55;
     }
-    #alertaVencimientos strong { display: block; margin-bottom: 4px; }
+    #alertaVencimientos strong { display: block; margin-bottom: 4px; color: #92400e; }
 
     .summary-grid {
       display: grid;
@@ -136,7 +135,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 12px;
       align-items: end;
     }
@@ -201,7 +200,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 980px;
+      min-width: 1000px;
       font-size: 0.9rem;
     }
     th, td {
@@ -258,8 +257,8 @@
       font-weight: 700;
       display: inline-block;
     }
-    .ritmo-ok { color: #15803d; font-weight: 700; font-size: 0.78rem; }
-    .ritmo-atraso { color: #b91c1c; font-weight: 700; font-size: 0.78rem; }
+    .ritmo-ok { color: #15803d; font-weight: 700; font-size: 0.8rem; }
+    .ritmo-atraso { color: #b91c1c; font-weight: 700; font-size: 0.8rem; }
 
     .actions-cell { display: flex; flex-wrap: wrap; gap: 5px; }
 
@@ -355,54 +354,56 @@
         </div>
       </div>
 
+      <!-- FORMULARIO CON LOS 8 CAMPOS EN EL ORDEN SOLICITADO -->
       <div class="card">
-        <h2>Registrar Nuevo Préstamo</h2>
+        <h2>Crear Cliente y Préstamo</h2>
         <form id="formCliente" onsubmit="return guardarCliente(event)">
           <div class="form-grid">
             <div class="field">
-              <label for="nombre">Nombre completo</label>
+              <label for="nombre">1. Nombre</label>
               <input type="text" id="nombre" required placeholder="Ej: Gustavo" />
             </div>
             <div class="field">
-              <label for="cedula">Cédula (no se puede repetir)</label>
+              <label for="cedula">2. Cédula (única)</label>
               <input type="text" id="cedula" required placeholder="Ej: 1122334455" />
             </div>
             <div class="field">
-              <label for="telefono">Teléfono</label>
-              <input type="text" id="telefono" placeholder="Ej: 3001234567" />
+              <label for="telefono">3. Teléfono</label>
+              <input type="text" id="telefono" required placeholder="Ej: 3001234567" />
             </div>
             <div class="field">
-              <label for="monto">Monto prestado ($)</label>
-              <input type="number" id="monto" required min="1" step="any" placeholder="Ej: 500000" />
+              <label for="monto">4. Cantidad prestada ($)</label>
+              <input type="number" id="monto" required min="1" step="any" placeholder="Ej: 300000" />
             </div>
             <div class="field">
-              <label for="interes">Interés / Rédito (%)</label>
+              <label for="interes">5. Intereses (%)</label>
               <input type="number" id="interes" required min="0" step="any" value="20" />
             </div>
             <div class="field">
-              <label for="modalidadPago">Forma de pago</label>
-              <select id="modalidadPago">
-                <option value="diario">Diario</option>
-                <option value="semanal">Semanal</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="plazoDias">Plazo (días)</label>
+              <label for="plazoDias">6. Plazo (días)</label>
               <input type="number" id="plazoDias" required min="1" value="30" />
             </div>
             <div class="field">
-              <label for="fechaPrestamo">Fecha inicio / vence</label>
+              <label for="fechaPrestamo">7. Fecha del préstamo</label>
               <input type="date" id="fechaPrestamo" required />
             </div>
             <div class="field">
-              <button type="submit" style="width:100%;">Guardar Préstamo</button>
+              <label for="frecuenciaPago">8. Modalidad de pago</label>
+              <select id="frecuenciaPago" required>
+                <option value="diario">Diario</option>
+                <option value="semanal">Semanal</option>
+                <option value="mensual">Mensual</option>
+              </select>
+            </div>
+            <div class="field">
+              <button type="submit" style="width:100%;">Guardar Cliente</button>
             </div>
           </div>
         </form>
       </div>
 
       <div class="card">
-        <h2>Listado de Clientes y Abonos</h2>
+        <h2>Cartera de Clientes y Seguimiento</h2>
 
         <div class="filters-bar">
           <div class="field" style="flex:1; min-width:180px;">
@@ -423,12 +424,12 @@
               <tr>
                 <th>Cliente / Cédula</th>
                 <th>Préstamo / Modalidad</th>
-                <th>Total a Pagar</th>
+                <th>Total a Cobrar</th>
                 <th>Abonado</th>
-                <th>Saldo</th>
-                <th>Cómo va</th>
-                <th>Abono del filtro</th>
-                <th>Estado / Vence</th>
+                <th>Saldo Restante</th>
+                <th>Seguimiento (Cómo va)</th>
+                <th>Abono del día</th>
+                <th>Vencimiento</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -439,23 +440,23 @@
     </div>
   </div>
 
-  <!-- MODAL SUBIR RÉDITO SOBRE SALDO RESTANTE + DÍAS DESDE VENCIMIENTO -->
+  <!-- MODAL SUBIR RÉDITOS SOBRE SALDO RESTANTE -->
   <div id="modalRedito" class="modal-backdrop">
     <div class="modal">
-      <h3>Subir Rédito sobre Saldo Restante</h3>
+      <h3>Renovar / Subir Réditos por Vencimiento</h3>
       <p id="reditoClienteNombre" style="margin:0 0 8px; color:#475569; font-weight:600;"></p>
-      <p id="reditoDetalleBase" style="margin:0 0 12px; color:#6d28d9; font-size:0.88rem; font-weight:600;"></p>
+      <p id="reditoDetalleBase" style="margin:0 0 12px; color:#6d28d9; font-size:0.9rem; font-weight:600;"></p>
       <div class="field" style="margin-bottom:10px;">
-        <label for="reditoPorcentaje">Rédito a subir sobre el saldo restante (%)</label>
+        <label for="reditoPorcentaje">Porcentaje de rédito a aplicar sobre el saldo restante (%)</label>
         <input type="number" id="reditoPorcentaje" min="0.1" step="any" value="10" />
       </div>
       <div class="field">
-        <label for="reditoDiasNuevos">¿Cuántos días de plazo le vas a dar? (corren desde la fecha de vencimiento)</label>
-        <input type="number" id="reditoDiasNuevos" min="1" value="30" required />
+        <label for="reditoDiasPlazo">¿Cuántos días de plazo desea otorgar? (se cuentan desde la fecha de vencimiento)</label>
+        <input type="number" id="reditoDiasPlazo" min="1" value="30" required />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-light" onclick="cerrarModal('modalRedito')">Cancelar</button>
-        <button type="button" class="btn-purple" onclick="confirmarSubirRedito()">Aplicar Rédito y Plazo</button>
+        <button type="button" class="btn-purple" onclick="confirmarSubirRedito()">Confirmar Rédito y Plazo</button>
       </div>
     </div>
   </div>
@@ -465,39 +466,40 @@
     <div class="modal">
       <h3>Editar Cliente y Préstamo</h3>
       <div class="field" style="margin-bottom:10px;">
-        <label for="editNombre">Nombre completo</label>
+        <label for="editNombre">1. Nombre</label>
         <input type="text" id="editNombre" required />
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="editCedula">Cédula (no se puede repetir)</label>
+        <label for="editCedula">2. Cédula (única)</label>
         <input type="text" id="editCedula" required />
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="editTelefono">Teléfono</label>
+        <label for="editTelefono">3. Teléfono</label>
         <input type="text" id="editTelefono" />
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="editMonto">Monto prestado / invertido ($)</label>
+        <label for="editMonto">4. Cantidad prestada ($)</label>
         <input type="number" id="editMonto" min="1" step="any" required />
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="editInteres">Interés (%)</label>
+        <label for="editInteres">5. Intereses (%)</label>
         <input type="number" id="editInteres" min="0" step="any" required />
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="editModalidadPago">Forma de pago</label>
-        <select id="editModalidadPago">
-          <option value="diario">Diario</option>
-          <option value="semanal">Semanal</option>
-        </select>
-      </div>
-      <div class="field" style="margin-bottom:10px;">
-        <label for="editPlazoDias">Plazo (días)</label>
+        <label for="editPlazoDias">6. Plazo (días)</label>
         <input type="number" id="editPlazoDias" min="1" required />
       </div>
-      <div class="field">
-        <label for="editFechaPrestamo">Fecha inicio / vence</label>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="editFechaPrestamo">7. Fecha del préstamo</label>
         <input type="date" id="editFechaPrestamo" required />
+      </div>
+      <div class="field">
+        <label for="editFrecuenciaPago">8. Modalidad de pago</label>
+        <select id="editFrecuenciaPago">
+          <option value="diario">Diario</option>
+          <option value="semanal">Semanal</option>
+          <option value="mensual">Mensual</option>
+        </select>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-light" onclick="cerrarModal('modalEditarCliente')">Cancelar</button>
@@ -506,7 +508,7 @@
     </div>
   </div>
 
-  <!-- MODAL REGISTRAR ABONO -->
+  <!-- MODAL ABONO -->
   <div id="modalAbono" class="modal-backdrop">
     <div class="modal">
       <h3>Registrar Abono</h3>
@@ -516,7 +518,7 @@
         <input type="number" id="abonoMonto" min="1" step="any" placeholder="Ej: 50000" />
       </div>
       <div class="field">
-        <label for="abonoFecha">Fecha del abono (puedes cambiarla)</label>
+        <label for="abonoFecha">Fecha del abono (editable)</label>
         <input type="date" id="abonoFecha" />
       </div>
       <div class="modal-footer">
@@ -526,7 +528,7 @@
     </div>
   </div>
 
-  <!-- MODAL HISTORIAL DE ABONOS -->
+  <!-- MODAL HISTORIAL -->
   <div id="modalHistorial" class="modal-backdrop">
     <div class="modal">
       <h3>Historial de Abonos</h3>
@@ -599,13 +601,24 @@
       return "$" + Number(valor || 0).toLocaleString("es-CO");
     }
 
+    function normalizarFrecuencia(val) {
+      if (val === "semanal" || val === "mensual") return val;
+      return "diario";
+    }
+
+    function textoFrecuencia(val) {
+      if (val === "semanal") return "Semanal";
+      if (val === "mensual") return "Mensual";
+      return "Diario";
+    }
+
     function normalizarListaClientes(rawList) {
       if (!Array.isArray(rawList)) return [];
       return rawList.map((item, index) => {
         const monto = Number(item.monto ?? item.prestamo ?? item.capital ?? 0) || 0;
         const interes = Number(item.interes ?? item.tasa ?? 0) || 0;
         const plazoDias = Number(item.plazoDias ?? item.plazo ?? item.dias ?? 30) || 30;
-        const modalidadPago = item.modalidadPago === "semanal" ? "semanal" : "diario";
+        const frecuenciaPago = normalizarFrecuencia(item.frecuenciaPago ?? item.modalidadPago);
         const totalGuardado = Number(item.totalPagar ?? item.total ?? item.montoTotal ?? item.valorTotal ?? 0) || 0;
         const totalPagar = totalGuardado > 0 ? totalGuardado : monto + (monto * interes / 100);
         const fechaPrestamo = item.fechaPrestamo || item.fecha || fechaHoyISO();
@@ -630,45 +643,62 @@
           telefono: item.telefono || item.celular || "",
           monto,
           interes,
-          modalidadPago,
           plazoDias,
-          totalPagar,
           fechaPrestamo,
+          frecuenciaPago,
+          totalPagar,
           fechaVencimientoActual: item.fechaVencimientoActual || sumarDiasFecha(fechaPrestamo, plazoDias),
           abonos
         };
       });
     }
 
-    function evaluarRitmoPago(c, totalAbonado, saldo) {
+    function calcularEstadoCuotas(c, totalAbonado, saldo) {
       const totalPagar = Number(c.totalPagar || 0);
       if (totalPagar > 0 && saldo <= 0) {
-        return { texto: "Al día (Pagado)", atrasado: false };
+        return { texto: "Va bien · Pagado a paz y salvo", atrasado: false };
       }
+
       const plazo = Math.max(1, Number(c.plazoDias || 30));
       const diasTranscurridos = Math.max(0, diferenciaDias(c.fechaPrestamo, fechaHoyISO()));
-      const esSemanal = c.modalidadPago === "semanal";
+      const freq = normalizarFrecuencia(c.frecuenciaPago);
 
-      if (esSemanal) {
-        const totalSemanas = Math.max(1, plazo / 7);
-        const cuotaSemanal = totalPagar / totalSemanas;
-        const semanasTranscurridas = Math.min(totalSemanas, Math.floor(diasTranscurridos / 7));
-        const esperado = Math.round(cuotaSemanal * semanasTranscurridas);
-        const diferencia = totalAbonado - esperado;
-        if (diferencia >= 0) {
-          return { texto: `Semanal · Al día (${formatoCOP(Math.round(cuotaSemanal))}/sem)`, atrasado: false };
-        }
-        return { texto: `Semanal · Atrasado ${formatoCOP(Math.abs(diferencia))}`, atrasado: true };
-      } else {
-        const cuotaDiaria = totalPagar / plazo;
-        const diasContados = Math.min(plazo, diasTranscurridos);
-        const esperado = Math.round(cuotaDiaria * diasContados);
-        const diferencia = totalAbonado - esperado;
-        if (diferencia >= 0) {
-          return { texto: `Diario · Al día (${formatoCOP(Math.round(cuotaDiaria))}/día)`, atrasado: false };
-        }
-        return { texto: `Diario · Atrasado ${formatoCOP(Math.abs(diferencia))}`, atrasado: true };
+      let tamanoCuotaDias = 1;
+      let etiquetaUnidad = "día";
+      if (freq === "semanal") {
+        tamanoCuotaDias = 7;
+        etiquetaUnidad = "semana";
+      } else if (freq === "mensual") {
+        tamanoCuotaDias = 30;
+        etiquetaUnidad = "mes";
       }
+
+      const totalPeriodos = Math.max(1, plazo / tamanoCuotaDias);
+      const valorCuota = totalPagar / totalPeriodos;
+      const periodosCumplidosHoy = Math.min(totalPeriodos, Math.floor(diasTranscurridos / tamanoCuotaDias));
+      const esperadoHoy = valorCuota * periodosCumplidosHoy;
+
+      if (totalAbonado + 1 >= esperadoHoy) {
+        return {
+          texto: `Va bien · Cuota ${etiquetaUnidad}: ${formatoCOP(Math.round(valorCuota))}`,
+          atrasado: false
+        };
+      }
+
+      const deficit = Math.max(0, esperadoHoy - totalAbonado);
+      const cuotasCaidas = Math.max(1, Math.ceil(deficit / Math.max(1, valorCuota)));
+
+      if (cuotasCaidas === 1) {
+        return {
+          texto: `Lleva 1 ${etiquetaUnidad} caída (debe ${formatoCOP(Math.round(deficit))})`,
+          atrasado: true
+        };
+      }
+
+      return {
+        texto: `Va caído en ${cuotasCaidas} ${etiquetaUnidad === "mes" ? "meses" : etiquetaUnidad + "s"} (debe ${formatoCOP(Math.round(deficit))})`,
+        atrasado: true
+      };
     }
 
     let clientes = [];
@@ -739,9 +769,9 @@
       const telefono = document.getElementById("telefono").value.trim();
       const monto = parseFloat(document.getElementById("monto").value);
       const interes = parseFloat(document.getElementById("interes").value);
-      const modalidadPago = document.getElementById("modalidadPago").value === "semanal" ? "semanal" : "diario";
       const plazoDias = parseInt(document.getElementById("plazoDias").value, 10) || 30;
       const fechaPrestamo = document.getElementById("fechaPrestamo").value || fechaHoyISO();
+      const frecuenciaPago = normalizarFrecuencia(document.getElementById("frecuenciaPago").value);
 
       if (!cedula) {
         alert("La cédula es obligatoria.");
@@ -750,7 +780,7 @@
 
       const repetido = buscarCedulaRepetida(cedula);
       if (repetido) {
-        alert(`BLOQUEADO: La cédula "${cedula}" ya existe y pertenece a ${repetido.nombre}. No se puede repetir por nada del mundo.`);
+        alert(`No es posible registrar el cliente: la cédula "${cedula}" ya se encuentra asignada a ${repetido.nombre}.`);
         return false;
       }
 
@@ -763,10 +793,10 @@
         telefono,
         monto,
         interes,
-        modalidadPago,
         plazoDias,
-        totalPagar,
         fechaPrestamo,
+        frecuenciaPago,
+        totalPagar,
         fechaVencimientoActual: sumarDiasFecha(fechaPrestamo, plazoDias),
         abonos: []
       });
@@ -774,9 +804,9 @@
       guardarStorage();
       document.getElementById("formCliente").reset();
       document.getElementById("interes").value = 20;
-      document.getElementById("modalidadPago").value = "diario";
       document.getElementById("plazoDias").value = 30;
       document.getElementById("fechaPrestamo").value = fechaHoyISO();
+      document.getElementById("frecuenciaPago").value = "diario";
       renderizarTabla();
       return false;
     }
@@ -790,11 +820,11 @@
       const fechaVence = obtenerFechaVencimientoCliente(c);
 
       document.getElementById("reditoClienteNombre").textContent =
-        `${c.nombre} — Prestado: ${formatoCOP(c.monto)} | Abonado: ${formatoCOP(totalAbonado)} | Saldo restante: ${formatoCOP(saldo)}`;
+        `${c.nombre} (C.C. ${c.cedula}) — Prestado: ${formatoCOP(c.monto)} | Abonado: ${formatoCOP(totalAbonado)}`;
       document.getElementById("reditoDetalleBase").textContent =
-        `El rédito se aplicará sobre los ${formatoCOP(saldo)} que debe. Vencimiento actual: ${fechaVence || "N/A"}.`;
+        `Saldo restante actual: ${formatoCOP(saldo)}. El rédito se calculará sobre este saldo y los días correrán desde ${fechaVence || "el vencimiento"}.`;
       document.getElementById("reditoPorcentaje").value = 10;
-      document.getElementById("reditoDiasNuevos").value = c.plazoDias || 30;
+      document.getElementById("reditoDiasPlazo").value = c.plazoDias || 30;
       document.getElementById("modalRedito").style.display = "flex";
     }
 
@@ -803,35 +833,35 @@
       if (!c) return;
 
       const extraPct = parseFloat(document.getElementById("reditoPorcentaje").value);
-      const diasNuevos = parseInt(document.getElementById("reditoDiasNuevos").value, 10);
+      const diasPlazo = parseInt(document.getElementById("reditoDiasPlazo").value, 10);
 
       if (isNaN(extraPct) || extraPct <= 0) {
         alert("Ingresa un porcentaje de rédito válido mayor a 0.");
         return;
       }
-      if (isNaN(diasNuevos) || diasNuevos < 1) {
-        alert("Indica cuántos días de plazo le vas a dar (mínimo 1 día).");
+      if (isNaN(diasPlazo) || diasPlazo < 1) {
+        alert("Indica cuántos días de plazo deseas otorgar (mínimo 1 día).");
         return;
       }
 
       const totalAbonado = (c.abonos || []).reduce((s, x) => s + Number(x.monto || 0), 0);
       const saldoRestante = Math.max(0, Number(c.totalPagar || 0) - totalAbonado);
-      const cargoSobreSaldo = Math.round(saldoRestante * (extraPct / 100));
+      const recargo = Math.round(saldoRestante * (extraPct / 100));
 
-      const fechaVenceBase = obtenerFechaVencimientoCliente(c) || fechaHoyISO();
-      const nuevaFechaVencimiento = sumarDiasFecha(fechaVenceBase, diasNuevos);
+      const fechaBaseVencimiento = obtenerFechaVencimientoCliente(c) || fechaHoyISO();
+      const nuevoVencimiento = sumarDiasFecha(fechaBaseVencimiento, diasPlazo);
 
-      c.totalPagar = Number(c.totalPagar || 0) + cargoSobreSaldo;
+      c.totalPagar = Number(c.totalPagar || 0) + recargo;
       c.interes = Number((Number(c.interes || 0) + extraPct).toFixed(2));
-      c.plazoDias = diasNuevos;
-      c.fechaVencimientoActual = nuevaFechaVencimiento;
+      c.plazoDias = diasPlazo;
+      c.fechaVencimientoActual = nuevoVencimiento;
 
       guardarStorage();
       cerrarModal("modalRedito");
       renderizarTabla();
       alert(
-        `Rédito de ${extraPct}% aplicado sobre el saldo restante (${formatoCOP(saldoRestante)}): +${formatoCOP(cargoSobreSaldo)}.\n` +
-        `Nuevo plazo de ${diasNuevos} días contado desde ${fechaVenceBase} -> Vence el ${nuevaFechaVencimiento}.`
+        `Rédito del ${extraPct}% aplicado sobre el saldo restante (${formatoCOP(saldoRestante)}): +${formatoCOP(recargo)}.\n` +
+        `Nuevo plazo de ${diasPlazo} días contado desde ${fechaBaseVencimiento} -> Nueva fecha de vencimiento: ${nuevoVencimiento}.`
       );
     }
 
@@ -844,9 +874,9 @@
       document.getElementById("editTelefono").value = c.telefono || "";
       document.getElementById("editMonto").value = c.monto || 0;
       document.getElementById("editInteres").value = c.interes ?? 0;
-      document.getElementById("editModalidadPago").value = c.modalidadPago === "semanal" ? "semanal" : "diario";
       document.getElementById("editPlazoDias").value = c.plazoDias || 30;
       document.getElementById("editFechaPrestamo").value = c.fechaPrestamo || fechaHoyISO();
+      document.getElementById("editFrecuenciaPago").value = normalizarFrecuencia(c.frecuenciaPago);
       document.getElementById("modalEditarCliente").style.display = "flex";
     }
 
@@ -859,9 +889,9 @@
       const telefono = document.getElementById("editTelefono").value.trim();
       const monto = parseFloat(document.getElementById("editMonto").value);
       const interes = parseFloat(document.getElementById("editInteres").value);
-      const modalidadPago = document.getElementById("editModalidadPago").value === "semanal" ? "semanal" : "diario";
       const plazoDias = parseInt(document.getElementById("editPlazoDias").value, 10) || 30;
       const fechaPrestamo = document.getElementById("editFechaPrestamo").value || fechaHoyISO();
+      const frecuenciaPago = normalizarFrecuencia(document.getElementById("editFrecuenciaPago").value);
 
       if (!nombre || !cedula || isNaN(monto) || monto <= 0 || isNaN(interes) || interes < 0) {
         alert("Revisa los campos del cliente.");
@@ -870,21 +900,21 @@
 
       const repetido = buscarCedulaRepetida(cedula, c.id);
       if (repetido) {
-        alert(`BLOQUEADO: La cédula "${cedula}" ya pertenece a ${repetido.nombre}. No se puede repetir.`);
+        alert(`No es posible guardar el cambio: la cédula "${cedula}" ya pertenece a ${repetido.nombre}.`);
         return;
       }
 
-      const fechaCambioAnterior = c.fechaPrestamo;
+      const fechaAnterior = c.fechaPrestamo;
       c.nombre = nombre;
       c.cedula = cedula;
       c.telefono = telefono;
       c.monto = monto;
       c.interes = interes;
-      c.modalidadPago = modalidadPago;
       c.plazoDias = plazoDias;
-      c.totalPagar = monto + (monto * interes / 100);
       c.fechaPrestamo = fechaPrestamo;
-      if (!c.fechaVencimientoActual || fechaCambioAnterior !== fechaPrestamo) {
+      c.frecuenciaPago = frecuenciaPago;
+      c.totalPagar = monto + (monto * interes / 100);
+      if (!c.fechaVencimientoActual || fechaAnterior !== fechaPrestamo) {
         c.fechaVencimientoActual = sumarDiasFecha(fechaPrestamo, plazoDias);
       }
 
@@ -975,7 +1005,7 @@
       const nueva = prompt("Nueva fecha del abono (AAAA-MM-DD):", actual);
       if (nueva === null) return;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(nueva)) {
-        alert("Formato inválido. Usa AAAA-MM-DD (ejemplo: 2026-12-16).");
+        alert("Formato inválido. Usa AAAA-MM-DD (ejemplo: 2026-12-17).");
         return;
       }
       c.abonos[idx].fecha = nueva;
@@ -1023,7 +1053,7 @@
       let sumGananciaCobrada = 0;
       let totalDiaFiltrado = 0;
 
-      const mensajesAlerta = [];
+      const avisos = [];
 
       clientes.forEach(c => {
         const capital = Number(c.monto || 0);
@@ -1046,19 +1076,19 @@
           const fechaVence = obtenerFechaVencimientoCliente(c);
           const diasRest = diferenciaDias(hoy, fechaVence);
           if (diasRest < 0) {
-            mensajesAlerta.push(`Ey, se le venció a <strong>${c.nombre}</strong> el ${fechaVence} (hace ${Math.abs(diasRest)} día(s)).`);
+            avisos.push(`Atención: el préstamo de <strong>${c.nombre}</strong> venció el ${fechaVence} (hace ${Math.abs(diasRest)} día(s)).`);
           } else if (diasRest === 0) {
-            mensajesAlerta.push(`Ey, hoy se le vence a <strong>${c.nombre}</strong> (${fechaVence}).`);
+            avisos.push(`Atención: hoy vence el préstamo de <strong>${c.nombre}</strong> (${fechaVence}).`);
           } else if (diasRest <= 5) {
-            mensajesAlerta.push(`Ey, a <strong>${c.nombre}</strong> le quedan ${diasRest} día(s) para vencerse (${fechaVence}).`);
+            avisos.push(`Recordatorio: al préstamo de <strong>${c.nombre}</strong> le quedan ${diasRest} día(s) para vencer (${fechaVence}).`);
           }
         }
       });
 
       const alertaBox = document.getElementById("alertaVencimientos");
-      if (mensajesAlerta.length > 0) {
+      if (avisos.length > 0) {
         alertaBox.style.display = "block";
-        alertaBox.innerHTML = `<strong>Avisos de vencimiento (${mensajesAlerta.length}):</strong><br />${mensajesAlerta.join("<br />")}`;
+        alertaBox.innerHTML = `<strong>Avisos de vencimiento (${avisos.length}):</strong><br />${avisos.join("<br />")}`;
       } else {
         alertaBox.style.display = "none";
         alertaBox.innerHTML = "";
@@ -1110,10 +1140,10 @@
 
         const fechaVence = obtenerFechaVencimientoCliente(c);
         const diasRest = diferenciaDias(hoy, fechaVence);
-        const ritmo = evaluarRitmoPago(c, totalAbonado, saldo);
+        const estadoCuotas = calcularEstadoCuotas(c, totalAbonado, saldo);
 
         let rowClass = "";
-        let estadoHtml = `<span class="status-pending">Pendiente</span>`;
+        let estadoHtml = `<span class="status-pending">Vigente</span>`;
         if (pagado) {
           estadoHtml = `<span class="status-paid">Pagado</span>`;
         } else if (diasRest < 0) {
@@ -1135,16 +1165,16 @@
           <tr class="${rowClass}">
             <td>
               <strong>${c.nombre}</strong><br />
-              <small style="color:#64748b;">C.C. ${c.cedula}${c.telefono ? " · " + c.telefono : ""}</small>
+              <small style="color:#64748b;">C.C. ${c.cedula}${c.telefono ? " · Tel: " + c.telefono : ""}</small>
             </td>
             <td>
               ${formatoCOP(c.monto)} (${c.interes}%)<br />
-              <small style="color:#64748b;">${c.modalidadPago === "semanal" ? "Semanal" : "Diario"} · ${c.plazoDias || 30}d</small>
+              <small style="color:#64748b;">${textoFrecuencia(c.frecuenciaPago)} · ${c.plazoDias || 30} días</small>
             </td>
             <td><strong>${formatoCOP(c.totalPagar)}</strong></td>
             <td style="color:#15803d; font-weight:600;">${formatoCOP(totalAbonado)}</td>
             <td style="color:#b45309; font-weight:600;">${formatoCOP(saldo)}</td>
-            <td><span class="${ritmo.atrasado ? "ritmo-atraso" : "ritmo-ok"}">${ritmo.texto}</span></td>
+            <td><span class="${estadoCuotas.atrasado ? "ritmo-atraso" : "ritmo-ok"}">${estadoCuotas.texto}</span></td>
             <td>${fechaFiltro ? `<strong style="color:#15803d;">${formatoCOP(abonoDia)}</strong>` : "-"}</td>
             <td>
               ${estadoHtml}
