@@ -359,7 +359,7 @@
               <input type="text" id="nombre" required placeholder="Ej: Carlos Pérez" />
             </div>
             <div class="field">
-              <label for="cedula">Cédula</label>
+              <label for="cedula">Cédula (única)</label>
               <input type="text" id="cedula" required placeholder="Ej: 1122334455" />
             </div>
             <div class="field">
@@ -460,7 +460,7 @@
         <input type="text" id="editNombre" required />
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="editCedula">Cédula</label>
+        <label for="editCedula">Cédula (única)</label>
         <input type="text" id="editCedula" required />
       </div>
       <div class="field" style="margin-bottom:10px;">
@@ -524,6 +524,19 @@
     const CLAVE_ACCESO = "1234";
     const STORAGE_KEY = "cobros_app_datos_v1";
 
+    function limpiarCedula(ced) {
+      return String(ced || "").replace(/\s+/g, "").trim().toLowerCase();
+    }
+
+    function buscarCedulaRepetida(cedula, excluirId = null) {
+      const limpia = limpiarCedula(cedula);
+      if (!limpia) return null;
+      return clientes.find(c => {
+        if (excluirId && String(c.id) === String(excluirId)) return false;
+        return limpiarCedula(c.cedula) === limpia;
+      }) || null;
+    }
+
     function fechaHoyISO() {
       const d = new Date();
       const offset = d.getTimezoneOffset();
@@ -581,7 +594,7 @@
         return {
           id: item.id ? String(item.id) : `${Date.now()}_${index}`,
           nombre: item.nombre || "Sin nombre",
-          cedula: item.cedula || item.documento || "",
+          cedula: String(item.cedula || item.documento || "").trim(),
           telefono: item.telefono || item.celular || "",
           monto,
           interes,
@@ -662,6 +675,17 @@
       const interes = parseFloat(document.getElementById("interes").value);
       const plazoDias = parseInt(document.getElementById("plazoDias").value, 10) || 30;
       const fechaPrestamo = document.getElementById("fechaPrestamo").value || fechaHoyISO();
+
+      if (!cedula) {
+        alert("La cédula es obligatoria.");
+        return;
+      }
+
+      const repetido = buscarCedulaRepetida(cedula);
+      if (repetido) {
+        alert(`NO SE PUEDE REPETIR LA CÉDULA. La cédula "${cedula}" ya está registrada a nombre de ${repetido.nombre}.`);
+        return;
+      }
 
       const totalPagar = monto + (monto * interes / 100);
 
@@ -757,6 +781,12 @@
 
       if (!nombre || !cedula || isNaN(monto) || monto <= 0 || isNaN(interes) || interes < 0) {
         alert("Revisa los campos del cliente.");
+        return;
+      }
+
+      const repetido = buscarCedulaRepetida(cedula, c.id);
+      if (repetido) {
+        alert(`NO SE PUEDE REPETIR LA CÉDULA. La cédula "${cedula}" ya pertenece a ${repetido.nombre}.`);
         return;
       }
 
