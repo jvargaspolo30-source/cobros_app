@@ -200,7 +200,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 1000px;
+      min-width: 1020px;
       font-size: 0.9rem;
     }
     th, td {
@@ -354,7 +354,6 @@
         </div>
       </div>
 
-      <!-- FORMULARIO CON LOS 8 CAMPOS EN EL ORDEN SOLICITADO -->
       <div class="card">
         <h2>Crear Cliente y Préstamo</h2>
         <form id="formCliente" onsubmit="return guardarCliente(event)">
@@ -429,7 +428,7 @@
                 <th>Saldo Restante</th>
                 <th>Seguimiento (Cómo va)</th>
                 <th>Abono del día</th>
-                <th>Vencimiento</th>
+                <th>Fechas y Vencimiento</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -440,23 +439,23 @@
     </div>
   </div>
 
-  <!-- MODAL SUBIR RÉDITOS SOBRE SALDO RESTANTE -->
+  <!-- MODAL SUBIR RÉDITOS -->
   <div id="modalRedito" class="modal-backdrop">
     <div class="modal">
-      <h3>Renovar / Subir Réditos por Vencimiento</h3>
+      <h3>Subir Réditos sobre Saldo Restante</h3>
       <p id="reditoClienteNombre" style="margin:0 0 8px; color:#475569; font-weight:600;"></p>
       <p id="reditoDetalleBase" style="margin:0 0 12px; color:#6d28d9; font-size:0.9rem; font-weight:600;"></p>
       <div class="field" style="margin-bottom:10px;">
         <label for="reditoPorcentaje">Porcentaje de rédito a aplicar sobre el saldo restante (%)</label>
-        <input type="number" id="reditoPorcentaje" min="0.1" step="any" value="10" />
+        <input type="number" id="reditoPorcentaje" min="0.1" step="any" value="20" />
       </div>
       <div class="field">
-        <label for="reditoDiasPlazo">¿Cuántos días de plazo desea otorgar? (se cuentan desde la fecha de vencimiento)</label>
+        <label for="reditoDiasPlazo">¿Cuántos días de plazo desea otorgar? (empiezan a contar desde hoy)</label>
         <input type="number" id="reditoDiasPlazo" min="1" value="30" required />
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-light" onclick="cerrarModal('modalRedito')">Cancelar</button>
-        <button type="button" class="btn-purple" onclick="confirmarSubirRedito()">Confirmar Rédito y Plazo</button>
+        <button type="button" class="btn-purple" onclick="confirmarSubirRedito()">Confirmar Rédito</button>
       </div>
     </div>
   </div>
@@ -645,6 +644,7 @@
           interes,
           plazoDias,
           fechaPrestamo,
+          fechaInicioCiclo: item.fechaInicioCiclo || fechaPrestamo,
           frecuenciaPago,
           totalPagar,
           fechaVencimientoActual: item.fechaVencimientoActual || sumarDiasFecha(fechaPrestamo, plazoDias),
@@ -660,7 +660,8 @@
       }
 
       const plazo = Math.max(1, Number(c.plazoDias || 30));
-      const diasTranscurridos = Math.max(0, diferenciaDias(c.fechaPrestamo, fechaHoyISO()));
+      const inicioCiclo = c.fechaInicioCiclo || c.fechaPrestamo;
+      const diasTranscurridos = Math.max(0, diferenciaDias(inicioCiclo, fechaHoyISO()));
       const freq = normalizarFrecuencia(c.frecuenciaPago);
 
       let tamanoCuotaDias = 1;
@@ -795,6 +796,7 @@
         interes,
         plazoDias,
         fechaPrestamo,
+        fechaInicioCiclo: fechaPrestamo,
         frecuenciaPago,
         totalPagar,
         fechaVencimientoActual: sumarDiasFecha(fechaPrestamo, plazoDias),
@@ -817,13 +819,13 @@
       clienteActivoId = id;
       const totalAbonado = (c.abonos || []).reduce((s, x) => s + Number(x.monto || 0), 0);
       const saldo = Math.max(0, Number(c.totalPagar || 0) - totalAbonado);
-      const fechaVence = obtenerFechaVencimientoCliente(c);
+      const hoy = fechaHoyISO();
 
       document.getElementById("reditoClienteNombre").textContent =
-        `${c.nombre} (C.C. ${c.cedula}) — Prestado: ${formatoCOP(c.monto)} | Abonado: ${formatoCOP(totalAbonado)}`;
+        `${c.nombre} (C.C. ${c.cedula}) — Fecha original préstamo: ${c.fechaPrestamo}`;
       document.getElementById("reditoDetalleBase").textContent =
-        `Saldo restante actual: ${formatoCOP(saldo)}. El rédito se calculará sobre este saldo y los días correrán desde ${fechaVence || "el vencimiento"}.`;
-      document.getElementById("reditoPorcentaje").value = 10;
+        `Saldo restante actual: ${formatoCOP(saldo)}. El rédito se calcula sobre ${formatoCOP(saldo)} y los días comienzan a contar desde hoy (${hoy}).`;
+      document.getElementById("reditoPorcentaje").value = 20;
       document.getElementById("reditoDiasPlazo").value = c.plazoDias || 30;
       document.getElementById("modalRedito").style.display = "flex";
     }
@@ -832,10 +834,10 @@
       const c = clientes.find(x => x.id === clienteActivoId);
       if (!c) return;
 
-      const extraPct = parseFloat(document.getElementById("reditoPorcentaje").value);
+      const pctRedito = parseFloat(document.getElementById("reditoPorcentaje").value);
       const diasPlazo = parseInt(document.getElementById("reditoDiasPlazo").value, 10);
 
-      if (isNaN(extraPct) || extraPct <= 0) {
+      if (isNaN(pctRedito) || pctRedito <= 0) {
         alert("Ingresa un porcentaje de rédito válido mayor a 0.");
         return;
       }
@@ -846,22 +848,25 @@
 
       const totalAbonado = (c.abonos || []).reduce((s, x) => s + Number(x.monto || 0), 0);
       const saldoRestante = Math.max(0, Number(c.totalPagar || 0) - totalAbonado);
-      const recargo = Math.round(saldoRestante * (extraPct / 100));
+      const valorRedito = Math.round(saldoRestante * (pctRedito / 100));
 
-      const fechaBaseVencimiento = obtenerFechaVencimientoCliente(c) || fechaHoyISO();
-      const nuevoVencimiento = sumarDiasFecha(fechaBaseVencimiento, diasPlazo);
+      const hoy = fechaHoyISO();
+      const nuevoVencimiento = sumarDiasFecha(hoy, diasPlazo);
 
-      c.totalPagar = Number(c.totalPagar || 0) + recargo;
-      c.interes = Number((Number(c.interes || 0) + extraPct).toFixed(2));
+      // Se suma solo el rédito calculado sobre el saldo restante (sin inflar el % acumulado)
+      c.totalPagar = Number(c.totalPagar || 0) + valorRedito;
+      c.interes = pctRedito;
       c.plazoDias = diasPlazo;
+      c.fechaInicioCiclo = hoy;
       c.fechaVencimientoActual = nuevoVencimiento;
 
       guardarStorage();
       cerrarModal("modalRedito");
       renderizarTabla();
       alert(
-        `Rédito del ${extraPct}% aplicado sobre el saldo restante (${formatoCOP(saldoRestante)}): +${formatoCOP(recargo)}.\n` +
-        `Nuevo plazo de ${diasPlazo} días contado desde ${fechaBaseVencimiento} -> Nueva fecha de vencimiento: ${nuevoVencimiento}.`
+        `Rédito del ${pctRedito}% sobre el saldo restante (${formatoCOP(saldoRestante)}): +${formatoCOP(valorRedito)}.\n` +
+        `Nuevo plazo de ${diasPlazo} días contado desde hoy (${hoy}) -> Vence el ${nuevoVencimiento}.\n` +
+        `Fecha original del préstamo conservada: ${c.fechaPrestamo}.`
       );
     }
 
@@ -914,7 +919,8 @@
       c.fechaPrestamo = fechaPrestamo;
       c.frecuenciaPago = frecuenciaPago;
       c.totalPagar = monto + (monto * interes / 100);
-      if (!c.fechaVencimientoActual || fechaAnterior !== fechaPrestamo) {
+      if (fechaAnterior !== fechaPrestamo) {
+        c.fechaInicioCiclo = fechaPrestamo;
         c.fechaVencimientoActual = sumarDiasFecha(fechaPrestamo, plazoDias);
       }
 
@@ -1177,8 +1183,9 @@
             <td><span class="${estadoCuotas.atrasado ? "ritmo-atraso" : "ritmo-ok"}">${estadoCuotas.texto}</span></td>
             <td>${fechaFiltro ? `<strong style="color:#15803d;">${formatoCOP(abonoDia)}</strong>` : "-"}</td>
             <td>
-              ${estadoHtml}
-              ${!pagado && fechaVence ? `<br /><small style="color:#475569;">Vence: ${fechaVence}</small>` : ""}
+              ${estadoHtml}<br />
+              <small style="color:#64748b;">Préstamo: ${c.fechaPrestamo || "-"}</small>
+              ${!pagado && fechaVence ? `<br /><small style="color:#334155; font-weight:600;">Vence: ${fechaVence}</small>` : ""}
             </td>
             <td>
               <div class="actions-cell">
