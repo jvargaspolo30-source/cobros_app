@@ -352,14 +352,14 @@
 
       <div class="card">
         <h2>Registrar Nuevo Préstamo</h2>
-        <form id="formCliente" onsubmit="guardarCliente(event)">
+        <form id="formCliente" onsubmit="return guardarCliente(event)">
           <div class="form-grid">
             <div class="field">
               <label for="nombre">Nombre completo</label>
               <input type="text" id="nombre" required placeholder="Ej: Carlos Pérez" />
             </div>
             <div class="field">
-              <label for="cedula">Cédula (única)</label>
+              <label for="cedula">Cédula (no se puede repetir)</label>
               <input type="text" id="cedula" required placeholder="Ej: 1122334455" />
             </div>
             <div class="field">
@@ -460,7 +460,7 @@
         <input type="text" id="editNombre" required />
       </div>
       <div class="field" style="margin-bottom:10px;">
-        <label for="editCedula">Cédula (única)</label>
+        <label for="editCedula">Cédula (no se puede repetir)</label>
         <input type="text" id="editCedula" required />
       </div>
       <div class="field" style="margin-bottom:10px;">
@@ -524,8 +524,9 @@
     const CLAVE_ACCESO = "1234";
     const STORAGE_KEY = "cobros_app_datos_v1";
 
+    // Normaliza la cédula quitando puntos, guiones, espacios y mayúsculas
     function limpiarCedula(ced) {
-      return String(ced || "").replace(/\s+/g, "").trim().toLowerCase();
+      return String(ced || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
     }
 
     function buscarCedulaRepetida(cedula, excluirId = null) {
@@ -594,7 +595,7 @@
         return {
           id: item.id ? String(item.id) : `${Date.now()}_${index}`,
           nombre: item.nombre || "Sin nombre",
-          cedula: String(item.cedula || item.documento || "").trim(),
+          cedula: limpiarCedula(item.cedula || item.documento || ""),
           telefono: item.telefono || item.celular || "",
           monto,
           interes,
@@ -667,9 +668,11 @@
     })();
 
     function guardarCliente(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
+
       const nombre = document.getElementById("nombre").value.trim();
-      const cedula = document.getElementById("cedula").value.trim();
+      const cedulaRaw = document.getElementById("cedula").value;
+      const cedula = limpiarCedula(cedulaRaw);
       const telefono = document.getElementById("telefono").value.trim();
       const monto = parseFloat(document.getElementById("monto").value);
       const interes = parseFloat(document.getElementById("interes").value);
@@ -678,19 +681,19 @@
 
       if (!cedula) {
         alert("La cédula es obligatoria.");
-        return;
+        return false;
       }
 
       const repetido = buscarCedulaRepetida(cedula);
       if (repetido) {
-        alert(`NO SE PUEDE REPETIR LA CÉDULA. La cédula "${cedula}" ya está registrada a nombre de ${repetido.nombre}.`);
-        return;
+        alert(`BLOQUEADO: La cédula "${cedula}" ya existe y pertenece a ${repetido.nombre}. No se puede repetir por nada del mundo.`);
+        return false;
       }
 
       const totalPagar = monto + (monto * interes / 100);
 
       clientes.push({
-        id: Date.now().toString(),
+        id: Date.now().toString() + "_" + Math.random().toString(36).slice(2, 6),
         nombre,
         cedula,
         telefono,
@@ -708,6 +711,7 @@
       document.getElementById("plazoDias").value = 30;
       document.getElementById("fechaPrestamo").value = fechaHoyISO();
       renderizarTabla();
+      return false;
     }
 
     function abrirModalRedito(id) {
@@ -772,7 +776,7 @@
       if (!c) return;
 
       const nombre = document.getElementById("editNombre").value.trim();
-      const cedula = document.getElementById("editCedula").value.trim();
+      const cedula = limpiarCedula(document.getElementById("editCedula").value);
       const telefono = document.getElementById("editTelefono").value.trim();
       const monto = parseFloat(document.getElementById("editMonto").value);
       const interes = parseFloat(document.getElementById("editInteres").value);
@@ -786,7 +790,7 @@
 
       const repetido = buscarCedulaRepetida(cedula, c.id);
       if (repetido) {
-        alert(`NO SE PUEDE REPETIR LA CÉDULA. La cédula "${cedula}" ya pertenece a ${repetido.nombre}.`);
+        alert(`BLOQUEADO: La cédula "${cedula}" ya pertenece a ${repetido.nombre}. No se puede repetir.`);
         return;
       }
 
@@ -1093,12 +1097,37 @@
             alert("El archivo no tiene un formato válido.");
             return;
           }
-          if (confirm(`¿Reemplazar los datos actuales por ${listaRaw.length} clientes del respaldo?`)) {
-            clientes = normalizarListaClientes(listaRaw);
-            guardarStorage();
-            renderizarTabla();
-            alert("Respaldo importado correctamente.");
+          const normalizados = normalizarListaClientes(listaRaw);
+
+          // Detectar cédulas duplicadas dentro del respaldo
+          const vistas = new Set();
+          const duplicados = [];
+          const sinDuplicados = [];
+
+          for (const item of normalizados) {
+            if (item.cedula && vistas.has(item.cedula)) {
+              duplicados.push(item.cedula);
+            } else {
+              if (item.cedula) vistas.add(item.cedula);
+              sinDuplicados.push(item);
+            }
           }
+
+          if (duplicados.length > 0) {
+            const msg = `El respaldo contiene cédulas repetidas (${[...new Set(duplicados)].join(", ")}).\n\n¿Deseas importar omitiendo las cédulas repetidas para que no se dupliquen?`;
+            if (!confirm(msg)) {
+              event.target.value = "";
+              return;
+            }
+          } else if (!confirm(`¿Reemplazar los datos actuales por ${sinDuplicados.length} clientes del respaldo?`)) {
+            event.target.value = "";
+            return;
+          }
+
+          clientes = sinDuplicados;
+          guardarStorage();
+          renderizarTabla();
+          alert("Respaldo importado correctamente sin cédulas repetidas.");
         } catch (err) {
           alert("Error al leer el archivo JSON.");
         }
